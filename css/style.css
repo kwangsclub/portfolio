@@ -1,0 +1,138 @@
+/* 1. 변수: 색, 글꼴, 간격을 한 곳에서 관리 */
+:root {
+  --bg: #ffffff;
+  --text: #222222;
+  --primary: #3b82f6;
+  --gray: #f3f4f6;
+  --space: 1rem;
+  --max-width: 960px;
+}
+
+/* 2. 기본 설정 */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Noto Sans KR", system-ui, sans-serif;
+  line-height: 1.6;
+  color: var(--text);
+  background-color: var(--bg);
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+ul {
+  list-style: none;
+}
+
+img {
+  max-width: 100%;
+}
+
+/* 3. 헤더와 네비게이션 (Flexbox) */
+header {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--gray);
+}
+
+nav {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: var(--space);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+nav ul {
+  display: flex;
+  gap: var(--space);
+}
+
+/* 4. 섹션 공통 */
+section {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 4rem var(--space);
+}
+
+section h2 {
+  margin-bottom: var(--space);
+}
+
+/* 5. Hero */
+#hero {
+  text-align: center;
+  padding: 6rem var(--space);
+}
+
+#hero a {
+  display: inline-block;
+  margin-top: var(--space);
+  padding: 0.6rem 1.2rem;
+  background: var(--primary);
+  color: #fff;
+  border-radius: 8px;
+}
+
+/* 6. About 프로필 사진 */
+#about img {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* 7. Skills (Grid) */
+#skills ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space);
+}
+
+#skills li {
+  background: var(--gray);
+  padding: var(--space);
+  border-radius: 8px;
+  text-align: center;
+}
+
+/* 8. 폼 */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 480px;
+}
+
+input,
+textarea {
+  padding: 0.6rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font: inherit;
+}
+
+button {
+  padding: 0.7rem;
+  border: none;
+  border-radius: 6px;
+  background: var(--primary);
+  color: #fff;
+  cursor: pointer;
+}
+
+/* 9. 푸터 */
+footer {
+  text-align: center;
+  padding: 2rem var(--space);
+  background: var(--gray);
+}
