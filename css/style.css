@@ -1,25 +1,54 @@
-/* 1. 변수: 색, 글꼴, 간격을 한 곳에서 관리 */
+/* ===== 1. 변수: 색, 폰트, 간격을 한 곳에서 관리 ===== */
 :root {
   --bg: #ffffff;
   --text: #222222;
   --primary: #3b82f6;
   --gray: #f3f4f6;
+  --card: #ffffff;
+  --border: #d1d5db;
+  --danger: #dc2626;
+  --success: #16a34a;
   --space: 1rem;
   --max-width: 960px;
+  --font-base: "Noto Sans KR", system-ui, sans-serif;
+  --font-heading: "Noto Sans KR", system-ui, sans-serif;
+  --font-size-base: 1rem;
 }
 
-/* 2. 기본 설정 */
+/* 다크 모드: 변수 값만 바꾸면 전체 색이 바뀐다 */
+:root[data-theme="dark"] {
+  --bg: #111827;
+  --text: #f3f4f6;
+  --primary: #60a5fa;
+  --gray: #1f2937;
+  --card: #1f2937;
+  --border: #374151;
+}
+
+/* ===== 2. 기본 설정 ===== */
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
+html {
+  scroll-padding-top: 4rem;
+}
+
 body {
-  font-family: "Noto Sans KR", system-ui, sans-serif;
+  font-family: var(--font-base);
+  font-size: var(--font-size-base);
   line-height: 1.6;
   color: var(--text);
   background-color: var(--bg);
+  transition: background-color 0.3s, color 0.3s;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
 }
 
 a {
@@ -35,46 +64,81 @@ img {
   max-width: 100%;
 }
 
-/* 3. 헤더와 네비게이션 (Flexbox) */
+button {
+  padding: 0.7rem;
+  border: none;
+  border-radius: 6px;
+  background: var(--primary);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+}
+
+/* ===== 3. 모바일 기본 (모바일 우선) ===== */
 header {
   position: sticky;
   top: 0;
+  z-index: 10;
   background: var(--bg);
-  border-bottom: 1px solid var(--gray);
+  border-bottom: 1px solid var(--border);
 }
 
+/* 메뉴: 한 줄 나열 구조라 Flexbox */
 nav {
   max-width: var(--max-width);
   margin: 0 auto;
   padding: var(--space);
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
 }
 
-nav ul {
+.nav-actions {
   display: flex;
-  gap: var(--space);
+  gap: 0.5rem;
 }
 
-/* 4. 섹션 공통 */
+.theme-toggle,
+.menu-toggle {
+  background: none;
+  color: var(--text);
+  font-size: 1.3rem;
+  padding: 0.3rem 0.6rem;
+}
+
+nav ul {
+  display: none;
+  flex-direction: column;
+  width: 100%;
+  gap: 0.5rem;
+  padding-top: var(--space);
+}
+
+nav ul.open {
+  display: flex;
+}
+
 section {
   max-width: var(--max-width);
   margin: 0 auto;
-  padding: 4rem var(--space);
+  padding: 3rem var(--space);
 }
 
 section h2 {
   margin-bottom: var(--space);
 }
 
-/* 5. Hero */
 #hero {
   text-align: center;
-  padding: 6rem var(--space);
+  padding: 4rem var(--space);
 }
 
-#hero a {
+#hero h1 {
+  font-size: 1.6rem;
+}
+
+.btn {
   display: inline-block;
   margin-top: var(--space);
   padding: 0.6rem 1.2rem;
@@ -83,7 +147,6 @@ section h2 {
   border-radius: 8px;
 }
 
-/* 6. About 프로필 사진 */
 #about img {
   width: 160px;
   height: 160px;
@@ -91,10 +154,11 @@ section h2 {
   object-fit: cover;
 }
 
-/* 7. Skills (Grid) */
-#skills ul {
+/* 행과 열로 배치하는 카드 목록은 Grid */
+#skills ul,
+.cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  grid-template-columns: 1fr;
   gap: var(--space);
 }
 
@@ -105,34 +169,137 @@ section h2 {
   text-align: center;
 }
 
-/* 8. 폼 */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: var(--space);
+}
+
+.card h3 {
+  margin-bottom: 0.3rem;
+}
+
+.card .meta {
+  font-size: 0.85rem;
+  opacity: 0.8;
+  margin-top: 0.5rem;
+}
+
+#repo-status {
+  margin-bottom: var(--space);
+}
+
+#repo-status.error-text {
+  color: var(--danger);
+}
+
+/* 폼 */
 form {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.4rem;
   max-width: 480px;
 }
 
 input,
 textarea {
   padding: 0.6rem;
-  border: 1px solid #ccc;
+  border: 1px solid var(--border);
   border-radius: 6px;
   font: inherit;
+  background: var(--bg);
+  color: var(--text);
 }
 
-button {
-  padding: 0.7rem;
-  border: none;
-  border-radius: 6px;
-  background: var(--primary);
-  color: #fff;
-  cursor: pointer;
+input[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border-color: var(--danger);
 }
 
-/* 9. 푸터 */
+.error {
+  color: var(--danger);
+  font-size: 0.85rem;
+  min-height: 1.2rem;
+}
+
+#form-result {
+  color: var(--success);
+}
+
 footer {
   text-align: center;
   padding: 2rem var(--space);
   background: var(--gray);
+}
+
+.to-top {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  display: none;
+}
+
+.to-top.visible {
+  display: block;
+}
+
+/* 스크롤 애니메이션 */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s, transform 0.6s;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ===== 4. 태블릿 이상: 화면이 커질수록 기능 확장 ===== */
+@media (min-width: 768px) {
+  .menu-toggle {
+    display: none;
+  }
+
+  .nav-actions {
+    order: 3;
+  }
+
+  nav ul {
+    order: 2;
+    margin-left: auto;
+    margin-right: var(--space);
+    display: flex;
+    flex-direction: row;
+    width: auto;
+    padding-top: 0;
+    gap: var(--space);
+  }
+
+  #hero h1 {
+    font-size: 2.4rem;
+  }
+
+  #skills ul {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  }
+
+  .cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ===== 5. 데스크톱 ===== */
+@media (min-width: 1024px) {
+  .cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* 움직임을 줄이고 싶은 사용자 배려 */
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    transition: none;
+  }
 }
