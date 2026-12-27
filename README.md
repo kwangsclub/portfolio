@@ -24,11 +24,14 @@ HTML, CSS, JS를 파일로 나눈 이유는 역할을 분리해 수정 범위를
 ## 설계 이유
 
 ### 1. 시맨틱 태그를 쓴 이유
-div만 쓰면 어떤 영역인지 알 수 없습니다. 의미 있는 태그를 쓰면 검색엔진과 화면 읽기 프로그램이 구조를 이해합니다.
-- `header`: 사이트 상단 영역, `nav`: 주요 메뉴 (aria-label로 용도 표시)
-- `main`: 페이지 핵심 내용 (문서당 1개)
-- `section`: 주제별 구획 (Hero, About, Skills, Projects, Contact), `article`: 독립된 카드 하나 (GitHub 저장소 카드)
-- `footer`: 저작권과 소셜 링크
+계약서와 법령에 조문 제목과 장절이 있듯, 이름 있는 태그를 쓰면 문서 구조가 한눈에 보이고, 검색엔진과 화면 읽기 프로그램도 내용을 정확히 이해한다.
+
+**선택 기준**: "이 영역이 무슨 역할인가"로 골랐다. 단순히 모양을 잡을 때만 div를 쓴다.
+- header, nav: 사이트 맨 위와 메뉴 (nav에는 aria-label로 용도를 표시)
+- main: 페이지의 핵심 내용 (문서당 하나)
+- section: 주제가 다른 구획 (Hero, About, Skills, Projects, Contact)
+- article: 따로 떼어 놓아도 의미가 있는 카드 (GitHub 저장소 카드)
+- footer: 저작권과 소셜 링크
 - 이미지에는 의미 있는 alt를, 폼에는 label의 for와 input의 id를 연결했습니다.
 
 ### 2. Flexbox와 Grid의 선택 기준
