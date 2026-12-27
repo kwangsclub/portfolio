@@ -249,6 +249,27 @@ textarea[aria-invalid="true"] {
   color: var(--success);
 }
 
+#form-result.failed {
+  color: var(--danger);
+}
+
+/* 타이핑 효과: 글자가 써지는 동안 깜박이는 커서 */
+.typing {
+  min-height: 1.6em; /* 글자가 늘어나도 레이아웃이 흔들리지 않게 */
+}
+
+.typing-active::after {
+  content: "|";
+  margin-left: 2px;
+  animation: blink 0.8s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
 footer {
   text-align: center;
   padding: 2rem var(--space);
