@@ -10,7 +10,7 @@ const GITHUB_USER = "kwangsclub";
 const THEME_KEY = "theme";
 // Formspree 폼 주소 (https://formspree.io 에서 폼을 만들고 "https://formspree.io/f/xxxx" 형태로 입력)
 // 비워 두면 서버로 보내지 않고 검증 결과만 보여주는 데모 모드로 동작한다.
-const FORM_ENDPOINT = "";
+const FORM_ENDPOINT = "https://formspree.io/f/mwlbayzd";
 
 const state = {
   theme: "light",
