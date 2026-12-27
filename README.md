@@ -1,1 +1,64 @@
-# portfolio
+# 이희광 포트폴리오
+
+- 배포 주소: https://kwangsclub.github.io/portfolio/
+- 저장소: https://github.com/kwangsclub/portfolio
+- 순수 HTML / CSS / JavaScript만 사용했고 외부 라이브러리는 없습니다.
+
+## 주요 기능
+- 반응형 레이아웃 (모바일 우선) + 햄버거 메뉴 + 맨 위로 버튼
+- 다크 모드 토글 (localStorage에 저장되어 새로고침 후에도 유지)
+- 부드러운 스크롤, 스크롤 등장 애니메이션 (IntersectionObserver)
+- 문의 폼 실시간 유효성 검사 (필수값, 이메일 형식, 글자 수)
+- GitHub API로 저장소 목록을 가져와 카드로 표시 (로딩 / 에러 / 빈 상태)
+
+## 파일 구조와 역할
+| 파일 | 역할 |
+|---|---|
+| index.html | 문서의 구조와 의미 (시맨틱 마크업) |
+| css/style.css | 디자인, 반응형, 테마 변수 |
+| js/main.js | 상호작용, 상태 관리(state), API 연동 |
+| images/ | 이미지 파일 |
+
+HTML, CSS, JS를 파일로 나눈 이유는 역할을 분리해 수정 범위를 좁히고, 같은 CSS와 JS를 여러 페이지에서 재사용하며, 브라우저 캐시로 로딩을 줄이기 위해서입니다.
+
+## 설계 이유
+
+### 1. 시맨틱 태그를 쓴 이유
+div만 쓰면 어떤 영역인지 알 수 없습니다. 의미 있는 태그를 쓰면 검색엔진과 화면 읽기 프로그램이 구조를 이해합니다.
+- `header`: 사이트 상단 영역, `nav`: 주요 메뉴 (aria-label로 용도 표시)
+- `main`: 페이지 핵심 내용 (문서당 1개)
+- `section`: 주제별 구획 (Hero, About, Skills, Projects, Contact), `article`: 독립된 카드 하나 (GitHub 저장소 카드)
+- `footer`: 저작권과 소셜 링크
+- 이미지에는 의미 있는 alt를, 폼에는 label의 for와 input의 id를 연결했습니다.
+
+### 2. Flexbox와 Grid의 선택 기준
+- Flexbox: 한 방향으로 나열할 때 사용합니다. 메뉴(로고 왼쪽, 링크 오른쪽), 폼 입력창 세로 나열, 버튼 줄.
+- Grid: 행과 열을 함께 다룰 때 사용합니다. Skills 카드와 프로젝트 카드 목록(모바일 1열, 태블릿 2열, 데스크톱 3열).
+
+### 3. CSS 변수와 테마
+색상, 폰트(--font-base, --font-heading), 간격을 :root 변수로 정의해 한 곳에서 관리합니다. 다크 모드는 `[data-theme="dark"]`에서 변수 값만 바꿔 전체 색을 전환합니다.
+
+### 4. 모바일 우선(Mobile First)
+기본 CSS는 작은 화면 기준으로 작성하고, `@media (min-width: 768px)`, `(min-width: 1024px)`로 화면이 커질수록 기능을 확장합니다. 모바일에서는 불필요한 규칙이 적어 가볍고, 확장 방향이 한 방향이라 CSS가 단순해집니다.
+
+### 5. addEventListener를 쓴 이유
+인라인 `onclick` 대신 JS 파일에서 `addEventListener`로 연결했습니다.
+- 회피: HTML과 JS가 섞이지 않습니다.
+- 위임: 하나의 요소에 여러 이벤트 핸들러를 연결할 수 있습니다.
+- 유지보수: 이벤트 로직이 한 파일에 모여 있어 수정과 제거가 쉽습니다.
+
+### 6. 상태 -> 렌더 흐름
+`state` 객체에 화면에 영향을 주는 값(테마, 메뉴 열림, 저장소 목록, 폼 오류)을 모읍니다. 이벤트가 발생하면 `setState()`로 상태만 바꾸고, `render()`가 상태를 읽어 DOM을 갱신합니다.
+```
+이벤트(click, input, scroll) -> setState(상태 변경) -> render(DOM 업데이트)
+```
+
+### 7. 비동기 처리와 배열 메서드
+- `fetch` + `async/await`로 GitHub API를 호출하고 `try/catch`로 실패를 처리합니다.
+- 상태는 loading / success / empty / error 네 가지로 나눠 각각 다른 메시지를 보여줍니다.
+- `filter`로 포크 저장소를 제외하고, `map`으로 데이터 배열을 카드 요소 배열로 변환합니다.
+- 화살표 함수와 구조분해 할당은 코드를 짧고 읽기 쉽게 하기 위해 사용했습니다.
+- 화면에 넣을 때 textContent를 사용해 외부 데이터가 HTML로 해석되지 않도록(XSS 방지) 했습니다.
+
+## 실행 방법
+VS Code에서 Live Server로 index.html을 엽니다.
