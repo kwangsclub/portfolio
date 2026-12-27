@@ -8,6 +8,9 @@ console.log("main.js 연결됨");
  * ===================================================== */
 const GITHUB_USER = "kwangsclub";
 const THEME_KEY = "theme";
+// Formspree 폼 주소 (https://formspree.io 에서 폼을 만들고 "https://formspree.io/f/xxxx" 형태로 입력)
+// 비워 두면 서버로 보내지 않고 검증 결과만 보여주는 데모 모드로 동작한다.
+const FORM_ENDPOINT = "";
 
 const state = {
   theme: "light",
@@ -28,6 +31,7 @@ const repoStatus = document.querySelector("#repo-status");
 const repoList = document.querySelector("#repo-list");
 const repoFilters = document.querySelector("#repo-filters");
 const form = document.querySelector("#contact-form");
+const submitButton = form.querySelector('button[type="submit"]');
 const formResult = document.querySelector("#form-result");
 const fields = ["name", "email", "message"];
 
@@ -62,6 +66,7 @@ function render() {
     input.setAttribute("aria-invalid", message ? "true" : "false");
   });
   formResult.textContent = state.form.result;
+  formResult.classList.toggle("failed", Boolean(state.form.failed));
 }
 
 /* ---------- 다크 모드: localStorage에 저장 / 복원 ---------- */
@@ -245,7 +250,7 @@ fields.forEach((name) => {
   });
 });
 
-form.addEventListener("submit", (event) => {
+form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const errors = {};
   fields.forEach((name) => {
@@ -259,10 +264,67 @@ form.addEventListener("submit", (event) => {
     document.querySelector("#" + firstInvalid).focus();
     return;
   }
-  form.reset();
-  setState({ form: { errors: {}, result: "메시지가 정상적으로 확인되었습니다. (데모: 서버로 전송되지 않습니다)" } });
+  const data = {
+    name: document.querySelector("#name").value.trim(),
+    email: document.querySelector("#email").value.trim(),
+    message: document.querySelector("#message").value.trim(),
+  };
+
+  // 주소를 아직 설정하지 않았다면 데모 모드
+  if (!FORM_ENDPOINT) {
+    form.reset();
+    setState({ form: { errors: {}, result: "입력 내용이 확인되었습니다. (데모: 전송 주소가 설정되지 않았습니다)" } });
+    return;
+  }
+
+  // 실제 전송: 전송 중 -> 성공 / 실패 상태를 화면에 표시
+  submitButton.disabled = true;
+  setState({ form: { errors: {}, result: "전송 중입니다..." } });
+  try {
+    const response = await fetch(FORM_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(data),
+    });
+    if (!response.ok) {
+      throw new Error("전송 응답 오류 (" + response.status + ")");
+    }
+    form.reset();
+    setState({ form: { errors: {}, result: "메시지가 전송되었습니다. 감사합니다!" } });
+  } catch (error) {
+    setState({ form: { errors: {}, result: "전송에 실패했습니다. 잠시 후 다시 시도해 주세요. (" + error.message + ")", failed: true } });
+  } finally {
+    submitButton.disabled = false;
+  }
 });
 
+/* ---------- 타이핑 효과 (Hero) ---------- */
+function startTyping() {
+  const el = document.querySelector("#typing");
+  if (!el) return;
+  const fullText = el.textContent;
+  el.setAttribute("aria-label", fullText); // 화면 읽기 프로그램에는 전체 문장을 알려준다
+
+  // 움직임을 줄이도록 설정한 사용자에게는 효과 없이 바로 보여준다
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  el.textContent = "";
+  el.classList.add("typing-active");
+  let index = 0;
+
+  function typeNext() {
+    index += 1;
+    el.textContent = fullText.slice(0, index);
+    if (index < fullText.length) {
+      setTimeout(typeNext, 60);
+    } else {
+      el.classList.remove("typing-active"); // 다 쓰면 커서 숨김
+    }
+  }
+  typeNext();
+}
+
 /* ---------- 시작 ---------- */
+startTyping();
 setState({ theme: loadTheme() });
 fetchRepos();
