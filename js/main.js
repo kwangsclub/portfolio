@@ -26,6 +26,7 @@ const themeToggle = document.querySelector(".theme-toggle");
 const toTop = document.querySelector(".to-top");
 const repoStatus = document.querySelector("#repo-status");
 const repoList = document.querySelector("#repo-list");
+const repoFilters = document.querySelector("#repo-filters");
 const form = document.querySelector("#contact-form");
 const formResult = document.querySelector("#form-result");
 const fields = ["name", "email", "message"];
@@ -173,11 +174,49 @@ function createCard({ name, description, html_url, language, updated_at, stargaz
   return card;
 }
 
+/* ---------- 언어별 필터 ---------- */
+// map -> filter(Boolean) -> Set: 저장소의 언어를 중복 없이 뽑는다
+function getLanguages() {
+  const languages = state.repos.items.map((repo) => repo.language);
+  const valid = languages.filter(Boolean); // language가 null인 저장소 제외
+  return [...new Set(valid)];
+}
+
+// filter: 선택된 언어와 같은 저장소만 남긴다 (원본 배열은 바뀌지 않는다)
+function getVisibleRepos() {
+  if (state.filter === "all") return state.repos.items;
+  return state.repos.items.filter((repo) => repo.language === state.filter);
+}
+
+function renderFilters() {
+  const languages = getLanguages();
+  const names = languages.length ? ["all", ...languages] : [];
+  const buttons = names.map((name) => {
+    const isActive = name === state.filter;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "filter-btn" + (isActive ? " active" : "");
+    button.dataset.filter = name;
+    button.textContent = name === "all" ? "전체" : name;
+    button.setAttribute("aria-pressed", String(isActive));
+    return button;
+  });
+  repoFilters.replaceChildren(...buttons);
+}
+
+// 이벤트 위임: 버튼이 다시 만들어져도 부모에서 한 번만 연결한다
+repoFilters.addEventListener("click", (event) => {
+  const button = event.target.closest(".filter-btn");
+  if (!button) return;
+  setState({ filter: button.dataset.filter });
+});
+
 function renderRepos() {
-  const { status, items, message } = state.repos;
+  const { status, message } = state.repos;
   repoStatus.textContent = message;
   repoStatus.classList.toggle("error-text", status === "error");
-  repoList.replaceChildren(...items.map(createCard));
+  renderFilters();
+  repoList.replaceChildren(...getVisibleRepos().map(createCard));
 }
 
 /* ---------- 폼 유효성 검사 ---------- */
