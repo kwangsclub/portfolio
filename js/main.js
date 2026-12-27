@@ -1,14 +1,228 @@
 console.log("main.js 연결됨");
 
-// 메뉴 링크 클릭 시 해당 섹션으로 부드럽게 이동
-const links = document.querySelectorAll('nav a[href^="#"]');
+/* =====================================================
+ * 1. 상태(state): 화면에 영향을 주는 값을 한 곳에 모은다
+ * 2. setState: 상태를 바꾸고 render를 호출한다
+ * 3. render: 상태를 보고 DOM을 갱신한다
+ * 흐름: 이벤트 -> 상태 변경 -> DOM 업데이트
+ * ===================================================== */
+const GITHUB_USER = "kwangsclub";
+const THEME_KEY = "theme";
 
-links.forEach((link) => {
+const state = {
+  theme: "light",
+  menuOpen: false,
+  showTop: false,
+  repos: { status: "idle", items: [], message: "" }, // idle | loading | success | empty | error
+  form: { errors: {}, result: "" },
+};
+
+// DOM 요소 선택
+const root = document.documentElement;
+const menuToggle = document.querySelector(".menu-toggle");
+const menu = document.querySelector("#menu");
+const themeToggle = document.querySelector(".theme-toggle");
+const toTop = document.querySelector(".to-top");
+const repoStatus = document.querySelector("#repo-status");
+const repoList = document.querySelector("#repo-list");
+const form = document.querySelector("#contact-form");
+const formResult = document.querySelector("#form-result");
+const fields = ["name", "email", "message"];
+
+function setState(patch) {
+  Object.assign(state, patch);
+  render();
+}
+
+/* ---------- render: 상태 -> 화면 ---------- */
+function render() {
+  // 테마
+  root.setAttribute("data-theme", state.theme);
+  themeToggle.textContent = state.theme === "dark" ? "☀️" : "🌙";
+  themeToggle.setAttribute("aria-label", state.theme === "dark" ? "라이트 모드 전환" : "다크 모드 전환");
+
+  // 햄버거 메뉴
+  menu.classList.toggle("open", state.menuOpen);
+  menuToggle.setAttribute("aria-expanded", String(state.menuOpen));
+
+  // 맨 위로 버튼
+  toTop.classList.toggle("visible", state.showTop);
+
+  // 프로젝트 영역
+  renderRepos();
+
+  // 폼 오류 메시지
+  fields.forEach((name) => {
+    const input = document.querySelector("#" + name);
+    const errorEl = document.querySelector("#" + name + "-error");
+    const message = state.form.errors[name] || "";
+    errorEl.textContent = message;
+    input.setAttribute("aria-invalid", message ? "true" : "false");
+  });
+  formResult.textContent = state.form.result;
+}
+
+/* ---------- 다크 모드: localStorage에 저장 / 복원 ---------- */
+function loadTheme() {
+  const saved = localStorage.getItem(THEME_KEY);
+  if (saved === "dark" || saved === "light") return saved;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+themeToggle.addEventListener("click", () => {
+  const next = state.theme === "dark" ? "light" : "dark";
+  localStorage.setItem(THEME_KEY, next);
+  setState({ theme: next });
+});
+
+/* ---------- 햄버거 메뉴 / 맨 위로 ---------- */
+menuToggle.addEventListener("click", () => {
+  setState({ menuOpen: !state.menuOpen });
+});
+
+window.addEventListener("scroll", () => {
+  const show = window.scrollY > 300;
+  if (show !== state.showTop) setState({ showTop: show });
+});
+
+toTop.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+// 메뉴 링크 클릭 시 해당 섹션으로 부드럽게 이동하고 모바일 메뉴 닫기
+document.querySelectorAll('nav a[href^="#"], #hero a[href^="#"]').forEach((link) => {
   link.addEventListener("click", (event) => {
     event.preventDefault();
     const target = document.querySelector(link.getAttribute("href"));
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth" });
-    }
+    if (target) target.scrollIntoView({ behavior: "smooth" });
+    if (state.menuOpen) setState({ menuOpen: false });
   });
 });
+
+/* ---------- 스크롤 애니메이션 ---------- */
+const observer = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("visible");
+        observer.unobserve(entry.target);
+      }
+    });
+  },
+  { threshold: 0.15 }
+);
+document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+/* ---------- GitHub API: 로딩 / 에러 / 빈 상태 ---------- */
+async function fetchRepos() {
+  setState({ repos: { status: "loading", items: [], message: "저장소를 불러오는 중입니다..." } });
+  try {
+    const response = await fetch(
+      "https://api.github.com/users/" + GITHUB_USER + "/repos?sort=updated&per_page=30"
+    );
+    if (!response.ok) {
+      throw new Error("GitHub API 응답 오류 (" + response.status + ")");
+    }
+    const data = await response.json();
+
+    // filter: 포크 저장소 제외, 최근 수정순 정렬 후 6개만 사용
+    const mine = data
+      .filter((repo) => !repo.fork)
+      .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))
+      .slice(0, 6);
+
+    if (mine.length === 0) {
+      setState({ repos: { status: "empty", items: [], message: "표시할 저장소가 없습니다." } });
+      return;
+    }
+    setState({ repos: { status: "success", items: mine, message: "" } });
+  } catch (error) {
+    setState({
+      repos: {
+        status: "error",
+        items: [],
+        message: "저장소를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요. (" + error.message + ")",
+      },
+    });
+  }
+}
+
+// map: 저장소 데이터 배열을 카드 요소 배열로 변환
+function createCard({ name, description, html_url, language, updated_at, stargazers_count }) {
+  const card = document.createElement("article");
+  card.className = "card";
+
+  const title = document.createElement("h3");
+  const link = document.createElement("a");
+  link.href = html_url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = name;
+  title.appendChild(link);
+
+  const desc = document.createElement("p");
+  desc.textContent = description || "설명이 없습니다.";
+
+  const meta = document.createElement("p");
+  meta.className = "meta";
+  const date = new Date(updated_at).toLocaleDateString("ko-KR");
+  meta.textContent = (language || "언어 정보 없음") + " · ★ " + stargazers_count + " · " + date + " 수정";
+
+  card.append(title, desc, meta);
+  return card;
+}
+
+function renderRepos() {
+  const { status, items, message } = state.repos;
+  repoStatus.textContent = message;
+  repoStatus.classList.toggle("error-text", status === "error");
+  repoList.replaceChildren(...items.map(createCard));
+}
+
+/* ---------- 폼 유효성 검사 ---------- */
+function validateField(name, value) {
+  const text = value.trim();
+  if (name === "name") {
+    if (!text) return "이름을 입력해 주세요.";
+    if (text.length < 2) return "이름은 2자 이상 입력해 주세요.";
+  }
+  if (name === "email") {
+    if (!text) return "이메일을 입력해 주세요.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) return "올바른 이메일 형식이 아닙니다.";
+  }
+  if (name === "message") {
+    if (!text) return "메시지를 입력해 주세요.";
+    if (text.length < 10) return "메시지는 10자 이상 입력해 주세요.";
+  }
+  return "";
+}
+
+// 실시간 검사: 입력할 때마다 해당 필드만 검사
+fields.forEach((name) => {
+  document.querySelector("#" + name).addEventListener("input", (event) => {
+    const errors = { ...state.form.errors, [name]: validateField(name, event.target.value) };
+    setState({ form: { errors, result: "" } });
+  });
+});
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const errors = {};
+  fields.forEach((name) => {
+    errors[name] = validateField(name, document.querySelector("#" + name).value);
+  });
+  const hasError = Object.values(errors).some(Boolean);
+
+  if (hasError) {
+    setState({ form: { errors, result: "" } });
+    const firstInvalid = fields.find((name) => errors[name]);
+    document.querySelector("#" + firstInvalid).focus();
+    return;
+  }
+  form.reset();
+  setState({ form: { errors: {}, result: "메시지가 정상적으로 확인되었습니다. (데모: 서버로 전송되지 않습니다)" } });
+});
+
+/* ---------- 시작 ---------- */
+setState({ theme: loadTheme() });
+fetchRepos();
