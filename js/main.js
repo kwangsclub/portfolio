@@ -9,7 +9,7 @@ console.log("main.js 연결됨");
 const GITHUB_USER = "kwangsclub";
 const THEME_KEY = "theme";
 
-const state = {
+const state = {"all"
   theme: "light",
   menuOpen: false,
   showTop: false,
