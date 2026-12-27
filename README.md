@@ -56,6 +56,17 @@ HTML, CSS, JS를 파일로 나눈 이유는 역할을 분리해 수정 범위를
 이벤트(click, input, scroll) -> setState(상태 변경) -> render(DOM 업데이트)
 ```
 
+어떤 이벤트가 어떤 상태를 바꾸고, `render()`가 무엇을 갱신하는지 정리하면 다음과 같습니다.
+
+| 이벤트 | 바뀌는 상태 | render()가 갱신하는 화면 |
+|---|---|---|
+| 테마 버튼 클릭 | `theme` | `data-theme` 속성, 버튼 아이콘 |
+| ☰ 버튼 클릭 | `menuOpen` | 메뉴 열림/닫힘, `aria-expanded` |
+| 스크롤 300px 이상 | `showTop` | 맨 위로 버튼 표시 |
+| 필터 버튼 클릭 | `filter` | 선택 버튼 강조, 표시되는 카드 |
+| 입력, 제출 | `form.errors` | 오류 메시지, `aria-invalid` |
+| API 응답 | `repos` | 로딩/에러/빈 상태 문구와 카드 목록 |
+
 ### 7. 비동기 처리와 배열 메서드
 - `fetch` + `async/await`로 GitHub API를 호출하고 `try/catch`로 실패를 처리합니다.
 - 상태는 loading / success / empty / error 네 가지로 나눠 각각 다른 메시지를 보여줍니다.
