@@ -12,7 +12,11 @@
     <header>
       <nav aria-label="주요 메뉴">
         <a href="#hero" class="logo">Heegwang</a>
-        <ul>
+        <div class="nav-actions">
+          <button type="button" class="theme-toggle" aria-label="다크 모드 전환">🌙</button>
+          <button type="button" class="menu-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="menu">☰</button>
+        </div>
+        <ul id="menu">
           <li><a href="#about">About</a></li>
           <li><a href="#skills">Skills</a></li>
           <li><a href="#projects">Projects</a></li>
@@ -22,45 +26,51 @@
     </header>
 
     <main>
-      <section id="hero">
+      <section id="hero" class="reveal">
         <h1>안녕하세요, 이희광입니다.</h1>
         <p>법학 전공자 이희광입니다. 계약법령과 지식재산권에 대한 연구를 하고 있습니다.</p>
-        <a href="#projects">프로젝트 보기</a>
+        <a href="#projects" class="btn">프로젝트 보기</a>
       </section>
 
-      <section id="about">
+      <section id="about" class="reveal">
         <h2>About</h2>
         <img src="images/profile.jpg" alt="이희광 프로필 사진" />
         <p>학부에서 법학을 전공했고, 석사는 정보통신 공학을 공부했으며, 현재 공공조달 계약 업무를 하고 있어요. 웹개발로 제 이야기를 직접 만들어 보고 있어요.</p>
       </section>
 
-      <section id="skills">
+      <section id="skills" class="reveal">
         <h2>Skills</h2>
         <ul>
           <li>HTML</li>
           <li>CSS</li>
           <li>JavaScript</li>
+          <li>Git</li>
         </ul>
       </section>
 
-      <section id="projects">
+      <section id="projects" class="reveal">
         <h2>Projects</h2>
-        <p>GitHub 저장소 목록이 여기에 표시됩니다. (JS 단계에서 구현)</p>
+        <p id="repo-status" role="status" aria-live="polite"></p>
+        <div id="repo-list" class="cards"></div>
       </section>
 
-      <section id="contact">
+      <section id="contact" class="reveal">
         <h2>Contact</h2>
-        <form>
+        <form id="contact-form" novalidate>
           <label for="name">이름</label>
-          <input type="text" id="name" name="name" />
+          <input type="text" id="name" name="name" autocomplete="name" aria-describedby="name-error" />
+          <p class="error" id="name-error"></p>
 
           <label for="email">이메일</label>
-          <input type="email" id="email" name="email" />
+          <input type="email" id="email" name="email" autocomplete="email" aria-describedby="email-error" />
+          <p class="error" id="email-error"></p>
 
           <label for="message">메시지</label>
-          <textarea id="message" name="message" rows="5"></textarea>
+          <textarea id="message" name="message" rows="5" aria-describedby="message-error"></textarea>
+          <p class="error" id="message-error"></p>
 
           <button type="submit">보내기</button>
+          <p id="form-result" role="status" aria-live="polite"></p>
         </form>
       </section>
     </main>
@@ -69,5 +79,7 @@
       <p>&copy; 2026 이희광. All rights reserved.</p>
       <a href="https://github.com/kwangsclub">GitHub</a>
     </footer>
+
+    <button type="button" class="to-top" aria-label="맨 위로">↑</button>
   </body>
 </html>
