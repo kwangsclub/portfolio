@@ -9,10 +9,11 @@ console.log("main.js 연결됨");
 const GITHUB_USER = "kwangsclub";
 const THEME_KEY = "theme";
 
-const state = {"all"
+const state = {
   theme: "light",
   menuOpen: false,
   showTop: false,
+  filter: "all",
   repos: { status: "idle", items: [], message: "" }, // idle | loading | success | empty | error
   form: { errors: {}, result: "" },
 };
